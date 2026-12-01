@@ -1,6 +1,7 @@
 package ints
 
 import (
+	"iter"
 	"regexp"
 	"strconv"
 )
@@ -17,4 +18,15 @@ func NumVals(svals string) []int64 {
 		vals[i] = v
 	}
 	return vals
+}
+
+func NumValsSeq(seq iter.Seq[string]) iter.Seq[int64] {
+	return func(yield func(int64) bool) {
+		for s := range seq {
+			v, _ := strconv.ParseInt(s, 10, 64)
+			if !yield(v) {
+				return
+			}
+		}
+	}
 }

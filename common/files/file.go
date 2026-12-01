@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"iter"
 	"os"
 	"path/filepath"
 	"strings"
@@ -109,6 +110,12 @@ func GetLines(filename string) ([]string, error) {
 	rows := strings.Split(string(buffer), "\n")
 
 	return rows, nil
+}
+
+// MustGetLinesSeq returns a string iterator over each line or panics if the file contents can't be read
+func MustGetLinesSeq(filename string) iter.Seq[string] {
+	content := MustGetContent(filename)
+	return strings.SplitSeq(string(content), "\n")
 }
 
 // MustGetLines returns lines in a files or panics on error

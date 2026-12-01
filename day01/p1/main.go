@@ -3,6 +3,8 @@ package main
 import (
 	"fmt"
 
+	"github.com/mbordner/aoc2026/common"
+	"github.com/mbordner/aoc2026/common/array"
 	"github.com/mbordner/aoc2026/common/array/ints"
 	"github.com/mbordner/aoc2026/common/counts"
 	"github.com/mbordner/aoc2026/common/files"
@@ -10,20 +12,16 @@ import (
 
 func main() {
 
-	ids := ints.NumVals(string(files.MustGetContent("../data.txt")))
-
 	idCounts := make(counts.Counts[int64])
 
-	for _, id := range ids {
+	for id := range ints.NumValsSeq(files.MustGetLinesSeq("../data.txt")) {
 		idCounts.Add(id)
 	}
 
-	values := idCounts.ValuesDescending()
+	values := common.MapSlice(idCounts.ValuesDescending()[0:3], func(v counts.ValueCount[int64]) int64 {
+		return v.Value
+	})
 
-	val := values[0].Value
-	for _, count := range values[1:3] {
-		val *= count.Value
-	}
+	fmt.Println(array.ProductNumbers[int64](values))
 
-	fmt.Println(val)
 }

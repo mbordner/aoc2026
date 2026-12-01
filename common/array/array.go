@@ -47,6 +47,14 @@ func SumNumbers[V Number](a []V) V {
 	return s
 }
 
+func ProductNumbers[V Number](a []V) V {
+	p := a[0]
+	for _, v := range a[1:] {
+		p *= v
+	}
+	return p
+}
+
 func AllSameNumbers[V Number](a []V) bool {
 	for i := 1; i < len(a); i++ {
 		if a[i] != a[i-1] {
