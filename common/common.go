@@ -92,9 +92,54 @@ func Abs[T IntNumber](v T) T {
 }
 
 type Grid [][]byte
+
+func NewGrid(fill byte, rows, columns int) Grid {
+	g := make(Grid, rows)
+	for r := 0; r < rows; r++ {
+		g[r] = make([]byte, columns)
+		for c := 0; c < columns; c++ {
+			g[r][c] = fill
+		}
+	}
+	return g
+}
+
+func (g Grid) FillPos(fill byte, p Pos) {
+	g[p.Y][p.X] = fill
+}
+
+func (g Grid) FillLinePoints(fill byte, line GridLine) {
+	g.FillPos(fill, line.P2)
+	g.FillPos(fill, line.P1)
+}
+
 type Pos struct {
 	Y int
 	X int
+}
+
+type GridLine struct {
+	P1, P2 Pos
+}
+
+func NewGridLine(p1, p2 Pos) GridLine {
+	if p1 == p2 {
+		panic("not a line")
+	}
+	if p1.X < p2.X {
+		return GridLine{p1, p2}
+	} else if p2.X < p1.X {
+		return GridLine{p2, p1}
+	}
+	if p1.Y < p2.Y {
+		return GridLine{p1, p2}
+	}
+	return GridLine{p2, p1}
+}
+
+func (g GridLine) GridVector() GridLine {
+	gl := GridLine{P1: Pos{0, 0}, P2: Pos{X: g.P2.X - g.P1.X, Y: g.P2.Y - g.P1.Y}}
+	return gl
 }
 
 func (p Pos) Dis(o Pos) int {
@@ -247,6 +292,10 @@ func (g Grid) Contains(x, y int) bool {
 		return true
 	}
 	return false
+}
+
+func (g Grid) Dimensions() (int, int) {
+	return len(g), len(g[0])
 }
 
 func (g Grid) ContainsPos(p Pos) bool {
