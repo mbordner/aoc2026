@@ -22,6 +22,7 @@ func main() {
 }
 
 func minSeqLen(pattern []byte) int {
+slotsLoop:
 	for slots := 1; slots <= len(pattern); slots++ {
 		seq := make([]byte, slots)
 
@@ -34,7 +35,7 @@ func minSeqLen(pattern []byte) int {
 				seq[slot] = b
 			} else if seq[slot] != b {
 				// we have a collision, and this slot is already used
-				continue
+				continue slotsLoop
 			}
 		}
 

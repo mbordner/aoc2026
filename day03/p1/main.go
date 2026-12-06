@@ -23,8 +23,8 @@ func getGrid(filename string) common.Grid {
 func countSquares(g common.Grid) int {
 	squares := 0
 	rows, cols := g.Dimensions()
-	for y := 0; y < rows; y++ {
-		for x := 0; x < cols; x++ {
+	for y := range rows {
+		for x := range cols {
 			p := common.Pos{X: x, Y: y}
 			if g.Val(p) == tree {
 				for l, j, i := 1, y+1, x+1; j < rows && i < cols; l, j, i = l+1, j+1, i+1 {

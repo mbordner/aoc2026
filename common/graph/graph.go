@@ -20,8 +20,15 @@ type VisitedNodes []*Node
 type PosNodeMap[V comparable] map[V]*Node
 
 func (vn VisitedNodes) Contains(n *Node) bool {
+	if n == nil {
+		return false
+	}
+	targetID := n.GetID()
 	for _, node := range vn {
-		if node == n {
+		if node == nil {
+			continue
+		}
+		if node == n || (targetID != nil && node.GetID() == targetID) {
 			return true
 		}
 	}
@@ -39,12 +46,13 @@ type Edge struct {
 }
 
 func (e *Edge) IsTraversable() bool {
-	traversable := e.traversable
-	if e.traversableFunc != nil {
-		f := *(e.traversableFunc)
-		traversable = f(e)
+	if !e.traversable || e.destination == nil || !e.destination.IsTraversable() {
+		return false
 	}
-	return traversable && e.destination != nil && e.destination.IsTraversable()
+	if e.traversableFunc != nil && *e.traversableFunc != nil {
+		return (*e.traversableFunc)(e)
+	}
+	return true
 }
 
 func (e *Edge) SetTraversable(b bool) *Edge {
@@ -70,9 +78,8 @@ func (e *Edge) GetValue() float64 {
 }
 
 func (e *Edge) GetNodeValue(nv NodeValue) float64 {
-	if e.nodeValueFunc != nil {
-		f := *(e.nodeValueFunc)
-		return f(e, nv)
+	if e.nodeValueFunc != nil && *e.nodeValueFunc != nil {
+		return (*e.nodeValueFunc)(e, nv)
 	}
 	return e.GetValue()
 }
@@ -83,6 +90,9 @@ func (e *Edge) SetNodeValueFunction(nvf *EdgeNodeValueFunction) *Edge {
 }
 
 func (e *Edge) AddProperty(id string, value interface{}) *Edge {
+	if e.properties == nil {
+		e.properties = make(map[string]interface{})
+	}
 	e.properties[id] = value
 	return e
 }
@@ -129,11 +139,13 @@ func (n *Node) GetTraversableEdges() []*Edge {
 }
 
 func (n *Node) IsTraversable() bool {
-	if n.traversableFunc != nil {
-		f := *(n.traversableFunc)
-		return f(n)
+	if !n.traversable {
+		return false
 	}
-	return n.traversable
+	if n.traversableFunc != nil && *n.traversableFunc != nil {
+		return (*n.traversableFunc)(n)
+	}
+	return true
 }
 
 func (n *Node) SetTraversable(b bool) *Node {
@@ -142,11 +154,15 @@ func (n *Node) SetTraversable(b bool) *Node {
 }
 
 func (n *Node) SetTraversableFunction(f TraversableNodeFunction) *Node {
-	n.traversableFunc = &f
+	fn := f
+	n.traversableFunc = &fn
 	return n
 }
 
 func (n *Node) AddProperty(id string, value interface{}) *Node {
+	if n.properties == nil {
+		n.properties = make(map[string]interface{})
+	}
 	n.properties[id] = value
 	return n
 }
@@ -183,6 +199,9 @@ func (g *Graph) Len() int {
 }
 
 func (g *Graph) CreateNode(id interface{}) *Node {
+	if existing, ok := g.nodes[id]; ok {
+		return existing
+	}
 	n := new(Node)
 	n.id = id
 	n.properties = make(map[string]interface{})

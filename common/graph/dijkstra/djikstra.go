@@ -1,4 +1,4 @@
-package djikstra
+package dijkstra
 
 import (
 	hp "container/heap"
@@ -10,6 +10,7 @@ import (
 type NodeValue struct {
 	graph.NodeValue
 	visited bool
+	index   int
 }
 
 // ShortestPaths will hold all the nodes, visited and unvisited
@@ -63,15 +64,23 @@ func (h nodeValues) Less(i, j int) bool {
 }
 func (h nodeValues) Swap(i, j int) {
 	h[i], h[j] = h[j], h[i]
+	h[i].index = i
+	h[j].index = j
 }
 
 func (h *nodeValues) Push(nv interface{}) {
-	*h = append(*h, nv.(*NodeValue))
+	node := nv.(*NodeValue)
+	node.index = len(*h)
+	*h = append(*h, node)
 }
 
 func (h *nodeValues) Pop() interface{} {
-	nv := (*h)[len(*h)-1]
-	*h = (*h)[:len(*h)-1]
+	old := *h
+	n := len(old)
+	nv := old[n-1]
+	old[n-1] = nil
+	nv.index = -1
+	*h = old[:n-1]
 	return nv
 }
 
@@ -86,10 +95,8 @@ func newNodeValueHeap(capacity int) *heap {
 }
 
 func (h *heap) index(nv *NodeValue) int {
-	for i := range h.values {
-		if nv == h.values[i] {
-			return i
-		}
+	if nv.index >= 0 && nv.index < len(h.values) && h.values[nv.index] == nv {
+		return nv.index
 	}
 	return -1
 }

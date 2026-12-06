@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"slices"
 
 	"github.com/mbordner/aoc2026/common/files"
 )
@@ -32,10 +33,10 @@ func rearrange(instructions []byte) []byte {
 	arrangement := make([]byte, len(instructions))
 	i := 0
 	prev := before('r')
-	for p := len(prev) - 1; p >= 0; p-- {
-		if count, exists := counts[prev[p]]; exists {
+	for _, p := range slices.Backward(prev) {
+		if count, exists := counts[p]; exists {
 			for c := count; c > 0; c-- {
-				arrangement[i] = prev[p]
+				arrangement[i] = p
 				i++
 			}
 		}
@@ -44,7 +45,7 @@ func rearrange(instructions []byte) []byte {
 }
 
 func before(color byte) []byte {
-	for p := 0; p < len(waypoints); p++ {
+	for p := range waypoints {
 		if waypoints[p] == color {
 			b := make([]byte, len(waypoints))
 			copy(b, waypoints[p+1:])

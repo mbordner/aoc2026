@@ -303,6 +303,28 @@ func (p Pos) Scale(s int) Pos {
 	return Pos{Y: p.Y * s, X: p.X * s}
 }
 
+type TransformOptions struct {
+	Rotation   int
+	FlipX      bool
+	FlipY      bool
+	TranslateX int
+	TranslateY int
+}
+
+func (p Pos) Transform(size int, options TransformOptions) Pos {
+	x, y := p.X, p.Y
+	for range options.Rotation {
+		x, y = size-1-y, x
+	}
+	if options.FlipX {
+		x = size - 1 - x
+	}
+	if options.FlipY {
+		y = size - 1 - y
+	}
+	return Pos{X: x + options.TranslateX, Y: y + options.TranslateY}
+}
+
 type PosDelta Pos
 
 var (
