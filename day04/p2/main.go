@@ -12,7 +12,8 @@ var (
 )
 
 const (
-	wild = '?'
+	wild  = '?'
+	empty = byte(0)
 )
 
 func main() {
@@ -29,7 +30,7 @@ func minSeqLen(pattern []byte) int {
 				continue
 			}
 			slot := i % slots
-			if seq[slot] == 0 {
+			if seq[slot] == empty {
 				seq[slot] = b
 			} else if seq[slot] != b {
 				// we have a collision, and this slot is already used
@@ -38,7 +39,7 @@ func minSeqLen(pattern []byte) int {
 		}
 
 		for i := range seq {
-			if seq[i] == 0 {
+			if seq[i] == empty {
 				seq[i] = letters[0]
 			}
 		}

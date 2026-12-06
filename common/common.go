@@ -23,6 +23,151 @@ func PopulateStringCombinationsAtLength(results map[string]bool, pickChars strin
 
 type Anything interface{}
 
+// PermutationsRange returns all permutations (order matters) of elements from items
+// with lengths from minLen up to maxLen (inclusive), without repeating elements.
+func PermutationsRange[T any](items []T, minLen, maxLen int) [][]T {
+	var result [][]T
+	if len(items) == 0 || maxLen < minLen || maxLen <= 0 {
+		return result
+	}
+	if minLen < 0 {
+		minLen = 0
+	}
+	if maxLen > len(items) {
+		maxLen = len(items)
+	}
+
+	used := make([]bool, len(items))
+	var current []T
+
+	var backtrack func()
+	backtrack = func() {
+		if len(current) >= minLen && len(current) <= maxLen {
+			perm := make([]T, len(current))
+			copy(perm, current)
+			result = append(result, perm)
+		}
+		if len(current) == maxLen {
+			return
+		}
+
+		for i := 0; i < len(items); i++ {
+			if used[i] {
+				continue
+			}
+			used[i] = true
+			current = append(current, items[i])
+			backtrack()
+			current = current[:len(current)-1]
+			used[i] = false
+		}
+	}
+
+	backtrack()
+	return result
+}
+
+// PermutationsWithRepeatsRange returns all permutations (order matters) of elements
+// from items with lengths from minLen up to maxLen (inclusive), allowing repeats.
+func PermutationsWithRepeatsRange[T any](items []T, minLen, maxLen int) [][]T {
+	var result [][]T
+	if len(items) == 0 || maxLen < minLen || maxLen <= 0 {
+		return result
+	}
+	if minLen < 0 {
+		minLen = 0
+	}
+
+	var current []T
+	var backtrack func()
+	backtrack = func() {
+		if len(current) >= minLen && len(current) <= maxLen {
+			perm := make([]T, len(current))
+			copy(perm, current)
+			result = append(result, perm)
+		}
+		if len(current) == maxLen {
+			return
+		}
+
+		for i := 0; i < len(items); i++ {
+			current = append(current, items[i])
+			backtrack()
+			current = current[:len(current)-1]
+		}
+	}
+
+	backtrack()
+	return result
+}
+
+func CombinationsWithRepeatsRange[T any](items []T, minLen, maxLen int) [][]T {
+	var result [][]T
+	if len(items) == 0 || maxLen < minLen || maxLen <= 0 {
+		return result
+	}
+	if minLen < 0 {
+		minLen = 0
+	}
+
+	var current []T
+	var backtrack func(start int)
+	backtrack = func(start int) {
+		if len(current) >= minLen && len(current) <= maxLen {
+			combo := make([]T, len(current))
+			copy(combo, current)
+			result = append(result, combo)
+		}
+		if len(current) == maxLen {
+			return
+		}
+
+		for i := start; i < len(items); i++ {
+			current = append(current, items[i])
+			backtrack(i) // allow reusing items[i] and later items
+			current = current[:len(current)-1]
+		}
+	}
+
+	backtrack(0)
+	return result
+}
+
+func CombinationsRange[T any](items []T, minLen, maxLen int) [][]T {
+	var result [][]T
+	if len(items) == 0 || maxLen < minLen || maxLen <= 0 {
+		return result
+	}
+	if minLen < 0 {
+		minLen = 0
+	}
+	if maxLen > len(items) {
+		maxLen = len(items)
+	}
+
+	var current []T
+	var backtrack func(start int)
+	backtrack = func(start int) {
+		if len(current) >= minLen && len(current) <= maxLen {
+			combo := make([]T, len(current))
+			copy(combo, current)
+			result = append(result, combo)
+		}
+		if len(current) == maxLen {
+			return
+		}
+
+		for i := start; i < len(items); i++ {
+			current = append(current, items[i])
+			backtrack(i + 1)
+			current = current[:len(current)-1]
+		}
+	}
+
+	backtrack(0)
+	return result
+}
+
 func GetPairSets[T Anything](elements []T) [][]T {
 	values := make([][]T, 0, len(elements)*(len(elements)-1)/2)
 	for i := 0; i < len(elements)-1; i++ {
@@ -559,12 +704,17 @@ type Ints interface {
 	int | int32 | int64 | uint | uint32 | uint64
 }
 
+func IntVal[T Ints](strVal string) T {
+	v, _ := strconv.ParseInt(strVal, 10, 64)
+	val := T(v)
+	return val
+}
+
 func IntVals[T Ints](strVals string) []T {
 	tokens := ReDigits.FindAllString(strVals, -1)
 	vals := make([]T, len(tokens), len(tokens))
 	for i, t := range tokens {
-		v, _ := strconv.ParseInt(t, 10, 64)
-		vals[i] = T(v)
+		vals[i] = IntVal[T](t)
 	}
 	return vals
 }
