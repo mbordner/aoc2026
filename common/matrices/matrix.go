@@ -4,7 +4,7 @@ import (
 	"math"
 )
 
-const epsilon = 1e-9
+const Epsilon = 1e-9
 
 // gcd remains the same
 func gcd(a, b int64) int64 {
@@ -40,7 +40,7 @@ func scaleToSmallestIntegers(A [][]float64) [][]int64 {
 
 		for j := 0; j < c; j++ {
 			val := A[i][j]
-			if math.Abs(val) < epsilon {
+			if math.Abs(val) < Epsilon {
 				continue
 			}
 
@@ -49,7 +49,7 @@ func scaleToSmallestIntegers(A [][]float64) [][]int64 {
 
 			for d := int64(1); d <= maxDenominator; d++ {
 				num := f_val * float64(d)
-				if math.Abs(num-math.Round(num)) < epsilon {
+				if math.Abs(num-math.Round(num)) < Epsilon {
 					foundDenominator = d
 					break
 				}
@@ -60,7 +60,7 @@ func scaleToSmallestIntegers(A [][]float64) [][]int64 {
 		result[i] = make([]int64, c)
 		sign := int64(1)
 		for j := 0; j < c; j++ {
-			if math.Abs(A[i][j]) >= epsilon {
+			if math.Abs(A[i][j]) >= Epsilon {
 				if A[i][j] < 0 {
 					sign = int64(-1)
 				}
@@ -96,7 +96,7 @@ func ToFloatReducedEchelonForm(A [][]float64) [][]float64 {
 			}
 		}
 
-		if math.Abs(A[maxRow][j]) < epsilon {
+		if math.Abs(A[maxRow][j]) < Epsilon {
 			continue // Column is all zeros below pivotRow
 		}
 
@@ -105,7 +105,7 @@ func ToFloatReducedEchelonForm(A [][]float64) [][]float64 {
 
 		// 3. Normalize: R_pivot = R_pivot / pivotVal
 		pivotVal := A[pivotRow][j]
-		if math.Abs(pivotVal) < epsilon {
+		if math.Abs(pivotVal) < Epsilon {
 			continue
 		}
 
@@ -134,7 +134,7 @@ func ToFloatReducedEchelonForm(A [][]float64) [][]float64 {
 	// Clean up near-zero entries resulting from float inaccuracies
 	for i := 0; i < r; i++ {
 		for j := 0; j < c; j++ {
-			if math.Abs(A[i][j]) < epsilon {
+			if math.Abs(A[i][j]) < Epsilon {
 				A[i][j] = 0.0
 			}
 		}
