@@ -6,8 +6,8 @@ import (
 
 const Epsilon = 1e-9
 
-// gcd remains the same
-func gcd(a, b int64) int64 {
+// GCD greatest common denominator
+func GCD(a, b int64) int64 {
 	a = int64(math.Abs(float64(a)))
 	b = int64(math.Abs(float64(b)))
 	for b != 0 {
@@ -16,12 +16,12 @@ func gcd(a, b int64) int64 {
 	return a
 }
 
-// lcm remains the same
-func lcm(a, b int64) int64 {
+// LCM least common multiple
+func LCM(a, b int64) int64 {
 	if a == 0 || b == 0 {
 		return 0
 	}
-	res := (a / gcd(a, b)) * b
+	res := (a / GCD(a, b)) * b
 	return int64(math.Abs(float64(res)))
 }
 
@@ -34,32 +34,32 @@ func scaleToSmallestIntegers(A [][]float64) [][]int64 {
 	c := len(A[0])
 	result := make([][]int64, r)
 
-	for i := 0; i < r; i++ {
+	for i := range r {
 		currentLCM := int64(1)
 		const maxDenominator = 1000000
 
-		for j := 0; j < c; j++ {
+		for j := range c {
 			val := A[i][j]
 			if math.Abs(val) < Epsilon {
 				continue
 			}
 
-			f_val := math.Abs(val)
+			fVal := math.Abs(val)
 			foundDenominator := int64(1)
 
 			for d := int64(1); d <= maxDenominator; d++ {
-				num := f_val * float64(d)
+				num := fVal * float64(d)
 				if math.Abs(num-math.Round(num)) < Epsilon {
 					foundDenominator = d
 					break
 				}
 			}
-			currentLCM = lcm(currentLCM, foundDenominator)
+			currentLCM = LCM(currentLCM, foundDenominator)
 		}
 
 		result[i] = make([]int64, c)
 		sign := int64(1)
-		for j := 0; j < c; j++ {
+		for j := range c {
 			if math.Abs(A[i][j]) >= Epsilon {
 				if A[i][j] < 0 {
 					sign = int64(-1)
@@ -68,7 +68,7 @@ func scaleToSmallestIntegers(A [][]float64) [][]int64 {
 			}
 		}
 
-		for j := 0; j < c; j++ {
+		for j := range c {
 			scaledVal := math.Round(A[i][j] * float64(currentLCM) * float64(sign))
 			result[i][j] = int64(scaledVal)
 		}
@@ -77,7 +77,6 @@ func scaleToSmallestIntegers(A [][]float64) [][]int64 {
 }
 
 // ToFloatReducedEchelonForm performs Gauss-Jordan elimination on a matrix of float64.
-// FIX APPLIED: Improved elimination step to prevent floating-point accumulation errors.
 func ToFloatReducedEchelonForm(A [][]float64) [][]float64 {
 	r := len(A)
 	if r == 0 {
@@ -114,7 +113,7 @@ func ToFloatReducedEchelonForm(A [][]float64) [][]float64 {
 		}
 
 		// 4. Eliminate above and below: R_i = R_i - A[i][j] * R_pivot
-		for i := 0; i < r; i++ {
+		for i := range r {
 			if i != pivotRow {
 				factor := A[i][j]
 
@@ -132,8 +131,8 @@ func ToFloatReducedEchelonForm(A [][]float64) [][]float64 {
 	}
 
 	// Clean up near-zero entries resulting from float inaccuracies
-	for i := 0; i < r; i++ {
-		for j := 0; j < c; j++ {
+	for i := range r {
+		for j := range c {
 			if math.Abs(A[i][j]) < Epsilon {
 				A[i][j] = 0.0
 			}
@@ -150,9 +149,9 @@ func ToIntegerReducedEchelonForm(A [][]int64) [][]int64 {
 	r := len(A)
 	c := len(A[0])
 	floatA := make([][]float64, r)
-	for i := 0; i < r; i++ {
+	for i := range r {
 		floatA[i] = make([]float64, c)
-		for j := 0; j < c; j++ {
+		for j := range c {
 			floatA[i][j] = float64(A[i][j])
 		}
 	}
@@ -172,19 +171,19 @@ func FindFreeVariables(A [][]int64) []int {
 		return nil // Handle empty matrix
 	}
 
-	N_cols := len(A[0])
+	NCols := len(A[0])
 	// The variable columns are from index 0 up to N_cols - 2
-	N_var_cols := N_cols - 1
+	NVarCols := NCols - 1
 
 	// Use a map to quickly track basic variable column indices
 	// Key: 0-indexed column index, Value: true (it's a basic variable)
 	basicVariableColumns := make(map[int]bool)
 
 	// 1. Iterate through each row to find the pivot (leading entry)
-	for i := 0; i < len(A); i++ {
+	for i := range A {
 		// Find the index of the first non-zero entry (the pivot) in row i
 		// We only look up to the variable columns (N_var_cols)
-		for j := 0; j < N_var_cols; j++ {
+		for j := range NVarCols {
 			if A[i][j] != 0 {
 				// We found a pivot. The 0-indexed column index is j.
 				basicVariableColumns[j] = true
@@ -197,7 +196,7 @@ func FindFreeVariables(A [][]int64) []int {
 	var freeVariables []int
 
 	// Iterate through all possible variable column indices (0 to N_var_cols - 1)
-	for k := 0; k < N_var_cols; k++ {
+	for k := range NVarCols {
 		// If the 0-indexed column k is NOT in the map, it's a free variable column
 		if !basicVariableColumns[k] {
 			freeVariables = append(freeVariables, k)

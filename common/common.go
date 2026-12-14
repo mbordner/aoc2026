@@ -240,9 +240,9 @@ type Grid [][]byte
 
 func NewGrid(fill byte, rows, columns int) Grid {
 	g := make(Grid, rows)
-	for r := 0; r < rows; r++ {
+	for r := range rows {
 		g[r] = make([]byte, columns)
-		for c := 0; c < columns; c++ {
+		for c := range columns {
 			g[r][c] = fill
 		}
 	}
@@ -430,6 +430,19 @@ func (g Grid) Neighbors(x, y int) Positions {
 		}
 	}
 
+	return positions
+}
+
+func (g Grid) Find(b byte) Positions {
+	rows, cols := g.Dimensions()
+	positions := make(Positions, 0, rows*cols)
+	for r := range rows {
+		for c := range cols {
+			if g[r][c] == b {
+				positions = append(positions, Pos{Y: r, X: c})
+			}
+		}
+	}
 	return positions
 }
 
