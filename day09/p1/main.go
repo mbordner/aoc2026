@@ -135,13 +135,15 @@ func possible(cos ConnectionOpenState) Traces {
 		return Traces{t}
 	}
 	traces := make(map[Trace]bool)
-	for d, opened := range cos {
-		if opened {
-			for trace, connectors := range TraceConnectors {
-				if connectors[d] {
-					traces[trace] = true
-				}
+	for t, tcos := range TraceConnectors {
+		count := 0
+		for i := range tcos {
+			if tcos[i] && cos[i] {
+				count++
 			}
+		}
+		if count == 2 {
+			traces[t] = true
 		}
 	}
 	return collection.MapKeys(traces)
