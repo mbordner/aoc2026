@@ -112,7 +112,7 @@ func main() {
 	center.AddProperty("shortest-paths", dijkstra.GenerateShortestPaths(g, center))
 
 	// now we have our four corners and center...   c0 && c2 are opposite corners, and c1 && c3 are opposite corners
-	fmt.Println(center.GetID().(int), common.MapSlice(corners, func(n *graph.Node) int { return n.GetID().(int) }))
+	fmt.Println(center.GetID().(int), common.MapSlice(corners, func(_ int, n *graph.Node) int { return n.GetID().(int) }))
 
 	// convenience, store the grid rows and columns size
 	rows, cols := centerDistance+1, centerDistance+1
@@ -136,7 +136,7 @@ func main() {
 	// set the center position also
 	center.AddProperty("pos", &common.Pos{X: rows / 2, Y: cols / 2})
 
-	fmt.Println(center.GetProperty("pos").(*common.Pos), common.MapSlice(corners, func(n *graph.Node) *common.Pos { return n.GetProperty("pos").(*common.Pos) }))
+	fmt.Println(center.GetProperty("pos").(*common.Pos), common.MapSlice(corners, func(_ int, n *graph.Node) *common.Pos { return n.GetProperty("pos").(*common.Pos) }))
 
 	// we want to find node 1, 2, 3 and 2026 so we can transform them
 	alignmentNodes := []*graph.Node{g.GetNode(1), g.GetNode(2), g.GetNode(3), g.GetNode(2026)}

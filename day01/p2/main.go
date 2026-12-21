@@ -18,7 +18,7 @@ func main() {
 		idCounts.Add(id)
 	}
 
-	values := common.MapSlice(idCounts.ValuesAscending()[0:3], func(v counts.ValueCount[int64]) int64 {
+	values := common.MapSlice(idCounts.ValuesAscending()[0:3], func(_ int, v counts.ValueCount[int64]) int64 {
 		return v.Value
 	})
 

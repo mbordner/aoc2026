@@ -77,7 +77,7 @@ func Overlaps2[T Number](ranges []T) []T {
 	}
 
 	overlapMap := make(map[OverlapRange[T]]bool) // use a map so that we don't generate duplicates
-	
+
 	for i := 0; i < len(rs)-1; i++ {
 		for j := i + 1; j < len(rs); j++ {
 			pair := [][]T{rs[i], rs[j]}
