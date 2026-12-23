@@ -1,16 +1,14 @@
 package ranges
 
-import (
-	"sort"
-)
+import "sort"
 
 // Overlaps expects an even len array of multiple ranges (len 4 or more), and returns
 // an even length array of overlapping ranges where any two input intervals overlapped
 func Overlaps[T Number](ranges []T) []T {
-	if len(ranges)%2 != 0 { // array length has to be even length, we're expecting pairs [r1_start,r1_end,...
+	if len(ranges)%2 != 0 {
 		return []T{}
 	}
-	if len(ranges) == 2 { // if length is 2, nothing to overlap with
+	if len(ranges) == 2 {
 		return ranges
 	}
 
@@ -22,43 +20,30 @@ func Overlaps[T Number](ranges []T) []T {
 		}
 	}
 
-	var overlaps []T
-
-	type OverlapRange[T Number] struct {
-		a, b T
-	}
-
 	rc := &Collection[T]{}
-
 	for i := 0; i < len(rs)-1; i++ {
 		for j := i + 1; j < len(rs); j++ {
-			pair := [][]T{rs[i], rs[j]}
-
-			// ensure pair[0][0] <= pair[1][0]
-			if pair[1][0] < pair[0][0] {
-				pair[0], pair[1] = pair[1], pair[0]
+			lo := Max(rs[i][0], rs[j][0])
+			hi := Min(rs[i][1], rs[j][1])
+			if lo <= hi {
+				_, _ = rc.Add(lo, hi)
 			}
-
-			if pair[0][0] <= pair[1][0] && pair[0][1] >= pair[1][1] {
-				// 2nd pair is contained in first
-				overlaps, _ = rc.Add(Max(pair[0][0], pair[1][0]), Min(pair[0][1], pair[1][1]))
-			} else if pair[0][1] > pair[1][0] {
-				overlaps, _ = rc.Add(pair[1][0], Min(pair[0][1], pair[1][1]))
-			}
-
 		}
 	}
 
-	return overlaps
+	if rc.values == nil {
+		return []T{}
+	}
+	return rc.ValuePairs()
 }
 
 // Overlaps2 expects an even len array of multiple ranges (len 4 or more), and returns
 // an even length array of overlapping ranges with start and end index being the inclusive range boundary
 func Overlaps2[T Number](ranges []T) []T {
-	if len(ranges)%2 != 0 { // array length has to be even length, we're expecting pairs [r1_start,r1_end,...
+	if len(ranges)%2 != 0 {
 		return []T{}
 	}
-	if len(ranges) == 2 { // if length is 2, nothing to overlap with
+	if len(ranges) == 2 {
 		return ranges
 	}
 
@@ -70,39 +55,26 @@ func Overlaps2[T Number](ranges []T) []T {
 		}
 	}
 
-	var overlaps []T
-
 	type OverlapRange[T Number] struct {
 		a, b T
 	}
-
-	overlapMap := make(map[OverlapRange[T]]bool) // use a map so that we don't generate duplicates
-
+	overlapMap := make(map[OverlapRange[T]]bool)
 	for i := 0; i < len(rs)-1; i++ {
 		for j := i + 1; j < len(rs); j++ {
-			pair := [][]T{rs[i], rs[j]}
-
-			// ensure pair[0][0] <= pair[1][0]
-			if pair[1][0] < pair[0][0] {
-				pair[0], pair[1] = pair[1], pair[0]
-			}
-
-			if pair[0][0] <= pair[1][0] && pair[0][1] >= pair[1][1] {
-				// 2nd pair is contained in first
-				overlapMap[OverlapRange[T]{a: Max(pair[0][0], pair[1][0]), b: Min(pair[0][1], pair[1][1])}] = true
-			} else if pair[0][1] > pair[1][0] && pair[0][1] <= pair[1][1] {
-				overlapMap[OverlapRange[T]{a: pair[1][0], b: Min(pair[0][1], pair[1][1])}] = true
+			lo := Max(rs[i][0], rs[j][0])
+			hi := Min(rs[i][1], rs[j][1])
+			if lo <= hi {
+				overlapMap[OverlapRange[T]{a: lo, b: hi}] = true
 			}
 		}
 	}
 
-	if len(overlapMap) > 0 { // recurse to check if our overlaps overlap, and resolve this
+	var overlaps []T
+	if len(overlapMap) > 0 {
 		overlapRanges := make([]OverlapRange[T], 0, len(overlapMap))
-
 		for overlap := range overlapMap {
 			overlapRanges = append(overlapRanges, overlap)
 		}
-
 		sort.Slice(overlapRanges, func(i, j int) bool {
 			if overlapRanges[i].a < overlapRanges[j].a {
 				return true
@@ -111,20 +83,16 @@ func Overlaps2[T Number](ranges []T) []T {
 			}
 			return false
 		})
-
+		rc := &Collection[T]{}
 		for _, overlap := range overlapRanges {
-			overlaps = append(overlaps, []T{overlap.a, overlap.b}...)
+			_, _ = rc.Add(overlap.a, overlap.b)
 		}
+		overlaps = rc.ValuePairs()
 	}
 
-	if overlaps != nil && !ArrayEqual(overlaps, ranges) {
-		tmpOverlaps := Overlaps[T](overlaps)
-		for tmpOverlaps != nil && !ArrayEqual(tmpOverlaps, overlaps) {
-			overlaps = tmpOverlaps
-			tmpOverlaps = Overlaps[T](overlaps)
-		}
+	if overlaps == nil {
+		return []T{}
 	}
-
 	return overlaps
 }
 

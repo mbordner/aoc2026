@@ -80,94 +80,31 @@ func (c *Collection[T]) Remove(l, r T) ([]T, error) {
 		return nil, errors.New("right value cannot be less than left value")
 	}
 
-	start, end := -1, -1
-	inStart, inEnd := -1, -1
+	if len(c.values) == 0 {
+		return c.values, nil
+	}
+
+	values := make([]T, 0, len(c.values)+2)
 	for i := 0; i < len(c.values); i += 2 {
-		if l >= c.values[i] && l <= c.values[i+1] {
-			start = i
-		}
-		if l < c.values[i] && inStart < 0 {
-			inStart = i
-		}
-		if r >= c.values[i] && r <= c.values[i+1] {
-			end = i
-		}
-		if r < c.values[i] {
-			inEnd = i
-		}
-		if end != -1 || inEnd != -1 {
-			break
-		}
-	}
-
-	if start == -1 && end == -1 {
-
-		if inStart != -1 && inEnd != -1 {
-			c.values = append(c.values[0:inStart], c.values[inEnd:]...)
-		} else if inStart != -1 {
-			c.values = c.values[0:inStart]
-		}
-
-	} else {
-		// found some overlap
-
-		if start != -1 && end != -1 {
-			// start and end overlap
-
-			if start == end { // overlap in same range
-
-				if l == c.values[start] && r == c.values[end+1] { // remove the range
-					if start == 0 { // removing from start
-						c.values = c.values[2:]
-					} else if end+1 == len(c.values)-1 { // removing from end
-						c.values = c.values[0 : len(c.values)-2]
-					} else { // removing in the middle
-						c.values = append(c.values[0:start], c.values[start+2:]...)
-					}
-				} else { // not removing the range, just adjusting current range
-
-					if l == c.values[start] {
-
-						c.values[start] = r + 1
-
-					} else if r == c.values[end+1] {
-
-						c.values[end+1] = l - 1
-
-					} else { // splitting the range, as the ends don't overlap
-						values := make([]T, 0, len(c.values)+2)
-						values = append(values, c.values[0:start]...)
-						values = append(values, []T{c.values[start], l - 1}...)
-						values = append(values, []T{r + 1, c.values[end+1]}...)
-						c.values = append(values, c.values[start+2:]...)
-					}
-				}
-
-			} else { // not overlapping in same range
-
-				c.values[start+1] = l - 1
-				c.values[end] = r + 1
-
-				if end-start > 1 {
-					c.values = append(c.values[0:start+2], c.values[end:]...)
-				}
-
-			}
-
-		} else if start != -1 {
-			// start overlaps but end doesn't
-
-			c.values[start+1] = l - 1
-
+		curL, curR := c.values[i], c.values[i+1]
+		if r < curL {
+			// range is completely after [l, r]
+			values = append(values, curL, curR)
+		} else if l > curR {
+			// range is completely before [l, r]
+			values = append(values, curL, curR)
 		} else {
-			// end overlaps but start doesn't
-
-			c.values[end] = r + 1
+			// some overlap with [l, r]
+			if l > curL {
+				values = append(values, curL, l-1)
+			}
+			if r < curR {
+				values = append(values, r+1, curR)
+			}
 		}
-
 	}
 
-	// s, e == -1, -1 no overlap
+	c.values = values
 	return c.values, nil
 }
 
@@ -191,7 +128,6 @@ func (c *Collection[T]) AddCollection(other *Collection[T]) *Collection[T] {
 
 // Add adds l,r to the range (l & r are inclusive), returns the new range or an error
 func (c *Collection[T]) Add(l, r T) ([]T, error) {
-
 	if r < l {
 		return nil, errors.New("right value cannot be less than left value")
 	}
@@ -235,7 +171,6 @@ func (c *Collection[T]) Add(l, r T) ([]T, error) {
 				values = append(values, rightVal)
 			}
 		}
-
 	}
 
 	c.values = values
