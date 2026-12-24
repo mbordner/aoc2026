@@ -74,6 +74,35 @@ func (c *Collection[T]) Len() T {
 	return l
 }
 
+// Intersect returns a new collection containing only values present in both c and other.
+func (c *Collection[T]) Intersect(other *Collection[T]) *Collection[T] {
+	out := new(Collection[T])
+	i, j := 0, 0
+	for i < len(c.values)-1 && j < len(other.values)-1 {
+		al, ar := c.values[i], c.values[i+1]
+		bl, br := other.values[j], other.values[j+1]
+
+		lo := al
+		if bl > lo {
+			lo = bl
+		}
+		hi := ar
+		if br < hi {
+			hi = br
+		}
+		if lo <= hi {
+			_, _ = out.Add(lo, hi)
+		}
+
+		if ar < br {
+			i += 2
+		} else {
+			j += 2
+		}
+	}
+	return out
+}
+
 // Remove l-r from the range (l,r are inclusive). returns the new range, or an error
 func (c *Collection[T]) Remove(l, r T) ([]T, error) {
 	if r < l {
